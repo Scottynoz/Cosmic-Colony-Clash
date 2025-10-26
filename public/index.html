@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Colony Clash - Strategy Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Auth Screen */
+        .auth-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+        }
+
+        .auth-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00d4ff;
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .auth-box h1 {
+            color: #00d4ff;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 32px;
+        }
+
+        .auth-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #00d4ff;
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .auth-box button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            border: none;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .auth-box button:hover {
+            transform: scale(1.05);
+        }
+
+        /* Game Screen */
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        /* Game Board */
+        .game-board {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .board-title {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .grid-cell {
+            aspect-ratio: 1;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .grid-cell:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: #00d4ff;
+        }
+
+        .grid-cell.building {
+            background: linear-gradient(135deg, #ff6b6b, #ff9999);
+            border-color: #ff6b6b;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .grid-cell.defense {
+            background: linear-gradient(135deg, #ffd93d, #ffed4e);
+            border-color: #ffd93d;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .grid-cell.wall {
+            background: linear-gradient(135deg, #a78bfa, #c4b5fd);
+            border-color: #a78bfa;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .panel {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .panel-title {
+            color: #00d4ff;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .building-menu {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .building-btn {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid #00d4ff;
+            color: #00d4ff;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .building-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        .building-btn.selected {
+            background: #00d4ff;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .troop-menu {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .troop-btn {
+            background: rgba(107, 199, 127, 0.1);
+            border: 1px solid #6bcf7f;
+            color: #6bcf7f;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .troop-btn:hover {
+            background: rgba(107, 199, 127, 0.2);
+        }
+
+        .troop-count {
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        .raid-targets {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .target-btn {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .target-btn:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .message.success {
+            background: rgba(107, 199, 127, 0.2);
+            border: 1px solid #6bcf7f;
+            color: #6bcf7f;
+        }
+
+        .message.error {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        button {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-container {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .grid-container {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Screen -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-box">
+            <h1>🚀 Cosmic Colony Clash</h1>
+            <input type="text" id="username" placeholder="Username" />
+            <input type="password" id="password" placeholder="Password" />
+            <button onclick="register()">Create Account</button>
+            <button onclick="login()">Login</button>
+            <div id="authMessage"></div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="game-screen" id="gameScreen">
+        <div class="container">
+            <!-- Header -->
+            <header>
+                <div class="logo">🚀 Cosmic Colony Clash</div>
+                <div class="stats">
+                    <div class="stat">
+                        <span>💰</span>
+                        <span class="stat-value" id="goldDisplay">0</span>
+                    </div>
+                    <div class="stat">
+                        <span>⚡</span>
+                        <span class="stat-value" id="elixirDisplay">0</span>
+                    </div>
+                    <div class="stat">
+                        <span>🏆</span>
+                        <span class="stat-value" id="trophiesDisplay">0</span>
+                    </div>
+                    <button onclick="collectResources()" style="padding: 8px 15px; background: #6bcf7f; border: none; border-radius: 5px; color: #000; font-weight: bold;">Collect</button>
+                    <button onclick="logout()" style="padding: 8px 15px; background: #ff6b6b; border: none; border-radius: 5px; color: #fff; font-weight: bold;">Logout</button>
+                </div>
+            </header>
+
+            <!-- Main Layout -->
+            <div class="main-layout">
+                <!-- Game Board -->
+                <div class="game-board">
+                    <div class="board-title">Your Colony</div>
+                    <div class="grid-container" id="gameGrid"></div>
+                    <div id="buildingMessage"></div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <!-- Build Menu -->
+                    <div class="panel">
+                        <div class="panel-title">🏗️ Build</div>
+                        <div class="building-menu">
+                            <button class="building-btn" onclick="selectBuilding('cannon')">Cannon (500 💰)</button>
+                            <button class="building-btn" onclick="selectBuilding('archer_tower')">Archer Tower (800 💰)</button>
+                            <button class="building-btn" onclick="selectBuilding('wall')">Wall (100 💰)</button>
+                            <button class="building-btn" onclick="selectBuilding('gold_storage')">Gold Storage (1000 💰)</button>
+                            <button class="building-btn" onclick="selectBuilding('barracks')">Barracks (2000 💰)</button>
+                        </div>
+                    </div>
+
+                    <!-- Troops Menu -->
+                    <div class="panel">
+                        <div class="panel-title">🎖️ Train Troops</div>
+                        <div class="troop-menu">
+                            <button class="troop-btn" onclick="trainTroop('barbarian')">Barbarian (100 ⚡)</button>
+                            <button class="troop-btn" onclick="trainTroop('archer')">Archer (150 ⚡)</button>
+                            <button class="troop-btn" onclick="trainTroop('giant')">Giant (300 ⚡)</button>
+                            <button class="troop-btn" onclick="trainTroop('wizard')">Wizard (400 ⚡)</button>
+                        </div>
+                        <div id="troopsDisplay" style="margin-top: 10px; font-size: 12px;"></div>
+                    </div>
+
+                    <!-- Raid Menu -->
+                    <div class="panel">
+                        <div class="panel-title">⚔️ Raid Targets</div>
+                        <div class="raid-targets" id="raidTargets"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.hostname === 'localhost' 
+            ? 'http://localhost:3000/api'
+            : `${window.location.protocol}//${window.location.hostname}:${window.location.port || (window.location.protocol === 'https:' ? 443 : 80)}/api`;
+
+        let currentPlayerId = null;
+        let selectedBuilding = null;
+        let gameState = {};
+
+        // ==================== AUTH ====================
+        async function register() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showAuthMessage('Please enter username and password', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password }),
+                    mode: 'cors'
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    currentPlayerId = data.playerId;
+                    showGame();
+                    loadGameState();
+                } else {
+                    showAuthMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showAuthMessage('Registration failed: ' + error.message, 'error');
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showAuthMessage('Please enter username and password', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password }),
+                    mode: 'cors'
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    currentPlayerId = data.playerId;
+                    showGame();
+                    loadGameState();
+                } else {
+                    showAuthMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showAuthMessage('Login failed: ' + error.message, 'error');
+            }
+        }
+
+        function logout() {
+            currentPlayerId = null;
+            document.getElementById('authScreen').style.display = 'flex';
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function showGame() {
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('gameScreen').classList.add('active');
+        }
+
+        function showAuthMessage(msg, type) {
+            const msgEl = document.getElementById('authMessage');
+            msgEl.innerHTML = `<div class="message ${type}">${msg}</div>`;
+        }
+
+        // ==================== GAME STATE ====================
+        async function loadGameState() {
+            try {
+                const response = await fetch(`${API_URL}/game-state/${currentPlayerId}`, { mode: 'cors' });
+                const data = await response.json();
+
+                gameState = data;
+                updateUI();
+                renderGrid();
+                loadRaidTargets();
+            } catch (error) {
+                console.error('Failed to load game state:', error);
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('goldDisplay').textContent = gameState.player.gold;
+            document.getElementById('elixirDisplay').textContent = gameState.player.elixir;
+            document.getElementById('trophiesDisplay').textContent = gameState.player.trophies;
+
+            // Update troops display
+            let troopsHTML = '';
+            gameState.troops.forEach(troop => {
+                troopsHTML += `<div class="troop-count">${troop.troop_type}: ${troop.quantity}</div>`;
+            });
+            document.getElementById('troopsDisplay').innerHTML = troopsHTML || '<div class="troop-count">No troops trained</div>';
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+
+            // Create 8x8 grid
+            for (let y = 0; y < 8; y++) {
+                for (let x = 0; x < 8; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'grid-cell';
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+
+                    // Check if building exists at this position
+                    const building = gameState.buildings.find(b => b.grid_x === x && b.grid_y === y);
+                    if (building) {
+                        cell.classList.add(building.building_type === 'wall' ? 'wall' : 
+                                         (building.building_type.includes('tower') || building.building_type === 'cannon' ? 'defense' : 'building'));
+                        cell.textContent = building.building_type.charAt(0).toUpperCase();
+                        cell.title = `${building.building_type} Lvl ${building.level}`;
+                    } else {
+                        cell.onclick = () => placeBuilding(x, y);
+                    }
+
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        // ==================== BUILDING ====================
+        function selectBuilding(type) {
+            selectedBuilding = type;
+            document.querySelectorAll('.building-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            showBuildingMessage(`Selected: ${type}. Click on grid to place.`, 'info');
+        }
+
+        async function placeBuilding(x, y) {
+            if (!selectedBuilding) {
+                showBuildingMessage('Select a building first', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/place-building`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ playerId: currentPlayerId, buildingType: selectedBuilding, gridX: x, gridY: y }),
+                    mode: 'cors'
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    showBuildingMessage(`${selectedBuilding} placed!`, 'success');
+                    loadGameState();
+                    selectedBuilding = null;
+                    document.querySelectorAll('.building-btn').forEach(btn => btn.classList.remove('selected'));
+                } else {
+                    showBuildingMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showBuildingMessage('Failed to place building: ' + error.message, 'error');
+            }
+        }
+
+        // ==================== TROOPS ====================
+        async function trainTroop(type) {
+            try {
+                const response = await fetch(`${API_URL}/train-troop`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ playerId: currentPlayerId, troopType: type }),
+                    mode: 'cors'
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    showBuildingMessage(`${type} trained! (${data.quantity} total)`, 'success');
+                    loadGameState();
+                } else {
+                    showBuildingMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showBuildingMessage('Failed to train troop: ' + error.message, 'error');
+            }
+        }
+
+        // ==================== RESOURCES ====================
+        async function collectResources() {
+            try {
+                const response = await fetch(`${API_URL}/collect-resources`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ playerId: currentPlayerId }),
+                    mode: 'cors'
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    showBuildingMessage(`Collected ${data.goldGenerated} 💰 and ${data.elixirGenerated} ⚡`, 'success');
+                    loadGameState();
+                } else {
+                    showBuildingMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showBuildingMessage('Failed to collect resources: ' + error.message, 'error');
+            }
+        }
+
+        // ==================== RAIDS ====================
+        async function loadRaidTargets() {
+            try {
+                const response = await fetch(`${API_URL}/raid-targets`, { mode: 'cors' });
+                const data = await response.json();
+
+                let targetsHTML = '';
+                data.targets.forEach(target => {
+                    if (target.id !== currentPlayerId) {
+                        targetsHTML += `
+                            <button class="target-btn" onclick="attackBase('${target.id}')">
+                                ${target.username} (Lvl ${target.level})
+                            </button>
+                        `;
+                    }
+                });
+
+                document.getElementById('raidTargets').innerHTML = targetsHTML;
+            } catch (error) {
+                console.error('Failed to load raid targets:', error);
+            }
+        }
+
+        async function attackBase(defenderId) {
+            // Collect all trained troops
+            const troops = {};
+            gameState.troops.forEach(troop => {
+                if (troop.quantity > 0) {
+                    troops[troop.troop_type] = troop.quantity;
+                }
+            });
+
+            if (Object.keys(troops).length === 0) {
+                showBuildingMessage('Train troops first!', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/attack-base`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ attackerId: currentPlayerId, defenderId, troops }),
+                    mode: 'cors'
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    const msg = data.success 
+                        ? `Victory! Stole ${data.goldStolen} 💰 and ${data.elixirStolen} ⚡`
+                        : 'Defeat! Base was too strong.';
+                    showBuildingMessage(msg, data.success ? 'success' : 'error');
+                    loadGameState();
+                } else {
+                    showBuildingMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showBuildingMessage('Attack failed: ' + error.message, 'error');
+            }
+        }
+
+        function showBuildingMessage(msg, type) {
+            const msgEl = document.getElementById('buildingMessage');
+            msgEl.innerHTML = `<div class="message ${type}">${msg}</div>`;
+            setTimeout(() => msgEl.innerHTML = '', 3000);
+        }
+
+        // Auto-refresh every 10 seconds
+        setInterval(() => {
+            if (currentPlayerId) {
+                loadGameState();
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
