@@ -12,10 +12,14 @@ app.use(bodyParser.json());
 app.use(express.static('public'));
 
 // Database setup
-const db = new sqlite3.Database(':memory:', (err) => {
-    if (err) console.error(err);
-    else console.log('Connected to SQLite database');
+const dbPath = process.env.DATABASE_URL || './game.db';
+const db = new sqlite3.Database(dbPath, (err) => {
+    if (err) console.error('Database error:', err);
+    else console.log('Connected to SQLite database at', dbPath);
 });
+
+// Enable foreign keys
+db.run('PRAGMA foreign_keys = ON');
 
 // Initialize database tables
 db.serialize(() => {
@@ -441,7 +445,26 @@ function initializeNewPlayer(playerId) {
     });
 }
 
-app.listen(PORT, () => {
+// Error handling
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
+
+process.on('uncaughtException', (error) => {
+    console.error('Uncaught Exception:', error);
+});
+
+const server = app.listen(PORT, () => {
     console.log(`Cosmic Colony Clash server running on http://localhost:${PORT}`);
+});
+
+// Graceful shutdown
+process.on('SIGTERM', () => {
+    console.log('SIGTERM signal received: closing HTTP server');
+    server.close(() => {
+        console.log('HTTP server closed');
+        db.close();
+        process.exit(0);
+    });
 });
 
